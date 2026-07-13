@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code PTY · Web GUI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span class="brand-logo">▣</span>
+          <span class="brand-name">PTY Console</span>
+        </div>
+        <button id="btn-new-project" class="icon-btn" title="新建项目">+ 项目</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-new-session" class="btn-primary">+ 新建会话</button>
+      </div>
+
+      <div id="project-list" class="project-list">
+        <!-- project groups injected here -->
+      </div>
+
+      <div class="sidebar-foot">
+        <span id="conn-status" class="conn-dot idle" title="服务器连接"></span>
+        <span id="conn-label" class="conn-label">检测中…</span>
+      </div>
+    </aside>
+
+    <!-- ============ Main ============ -->
+    <main class="main">
+      <header class="chat-head">
+        <div class="chat-title">
+          <span id="active-session-name" class="chat-name">未选择会话</span>
+          <span id="active-session-meta" class="chat-meta"></span>
+        </div>
+        <div class="chat-head-actions">
+          <button id="btn-reconnect" class="btn-ghost" disabled>重连</button>
+          <button id="btn-clear" class="btn-ghost" disabled>清空</button>
+        </div>
+      </header>
+
+      <section id="chat" class="chat">
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">⌘</div>
+          <p>从左侧选择一个会话，或点击 <b>新建会话</b> 开始。</p>
+          <p class="empty-hint">每个会话都会通过 WebSocket 接管一个本地 CLI（默认 <code>python -i</code>，可用 <code>CLAUDE_PTY_COMMAND</code> 指向 <code>claude</code>）。</p>
+        </div>
+      </section>
+
+      <footer class="composer">
+        <textarea id="input" class="composer-input" rows="2"
+          placeholder="输入命令…（Enter 发送，Shift+Enter 换行）" disabled></textarea>
+        <button id="btn-send" class="btn-send" disabled>发送</button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ============ Modal: New Session ============ -->
+  <div id="modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">新建会话</h3>
+        <button id="modal-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>所属项目</span>
+          <select id="field-project"></select>
+        </label>
+        <label class="field">
+          <span>会话名称</span>
+          <input id="field-name" type="text" placeholder="例如：实验-1" />
+        </label>
+        <p class="field-hint">会话将连接 <code>ws://&lt;host&gt;/ws/sessions/&lt;自动ID&gt;</code>，启动被控 CLI 进程。命令由服务端 <code>CLAUDE_PTY_COMMAND</code> 决定。</p>
+      </div>
+      <div class="modal-foot">
+        <button id="modal-cancel" class="btn-ghost">取消</button>
+        <button id="modal-ok" class="btn-primary">创建并连接</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

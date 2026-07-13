@@ -1,0 +1,39 @@
+[project]
+name = "claude-pty-server"
+version = "0.1.0"
+description = "A lightweight, async-first PTY server that exposes Claude Code (or any CLI) over WebSocket."
+readme = "README.md"
+authors = [
+    { name = "Wang Xu", email = "wangxu627@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "websockets>=12.0",
+    # pexpect is the SDD-specified PTY backend, but it is POSIX-only.
+    "pexpect>=4.9 ; sys_platform != 'win32'",
+    # On Windows there is no pty module, so we use pywinpty (ConPTY) as the PTY backend.
+    "pywinpty>=2.0 ; sys_platform == 'win32'",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[tool.uv]
+# We develop directly from source (flat src/ layout) and run tests via
+# pythonpath, so the project itself is not built/installed as a package.
+package = false
+
+[build-system]
+requires = ["uv_build>=0.10.7,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
